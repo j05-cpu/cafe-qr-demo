@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brew & Co. — Claim Your Offer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-xl">
+    <!-- Header -->
+    <div id="form-section">
+      <div class="text-center mb-6">
+        <span class="inline-block bg-amber-500/15 text-amber-400 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+          VIP Club • Free to Join
+        </span>
+        <h1 class="text-2xl font-bold tracking-tight">Brew & Co. Cafe</h1>
+        <p class="text-zinc-400 text-sm mt-1">
+          Unlock <span class="text-white font-medium">up to 20% off</span> on your next visit & a free birthday treat!
+        </p>
+      </div>
+
+      <!-- 3-Field Form -->
+      <form id="vipForm" class="space-y-4">
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Full Name</label>
+          <input
+            type="text"
+            name="name"
+            required
+            placeholder="e.g. Rahul Sharma"
+            class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">WhatsApp Number</label>
+          <input
+            type="tel"
+            name="phone"
+            required
+            pattern="[0-9]{10}"
+            placeholder="10-digit mobile number"
+            class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Birthday (Date & Month)</label>
+          <input
+            type="date"
+            name="birthday"
+            required
+            class="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500 text-zinc-200"
+          />
+        </div>
+
+        <button
+          type="submit"
+          id="submitBtn"
+          class="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold py-3 rounded-xl text-sm transition"
+        >
+          Claim My 20% Discount →
+        </button>
+
+        <p id="errorMsg" class="text-red-400 text-xs text-center hidden"></p>
+      </form>
+    </div>
+
+    <!-- Success Screen -->
+    <div id="success-section" class="hidden text-center py-4">
+      <div class="w-12 h-12 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4 text-xl">
+        ✓
+      </div>
+      <h2 class="text-xl font-bold">You're In, <span id="userName"></span>!</h2>
+      <p class="text-zinc-400 text-sm mt-2">
+        Show this code at the counter to unlock your offer on your next visit:
+      </p>
+      <div class="mt-4 bg-zinc-800 border border-dashed border-amber-500/60 rounded-xl py-3 px-4 font-mono text-lg font-bold text-amber-400 tracking-wider">
+        VIP20-BREW
+      </div>
+      <p class="text-xs text-zinc-500 mt-4">
+        We'll also send a special treat on your birthday!
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // STEP 2 mein apna n8n Webhook URL yahan paste kar dena
+    const WEBHOOK_URL = "YOUR_N8N_WEBHOOK_URL_HERE";
+
+    const form = document.getElementById("vipForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorMsg = document.getElementById("errorMsg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorMsg.classList.add("hidden");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Saving...";
+
+      const today = new Date().toISOString().split("T")[0];
+      const payload = {
+        name: form.name.value.trim(),
+        phone: "+91" + form.phone.value.trim(),
+        birthday: form.birthday.value, // YYYY-MM-DD
+        last_visit_date: today,
+        birthday_sent_year: "",
+        winback_30d_sent: false,
+        winback_60d_sent: false,
+        status: "active"
+      };
+
+      try {
+        if (WEBHOOK_URL !== "YOUR_N8N_WEBHOOK_URL_HERE") {
+          await fetch(WEBHOOK_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        }
+        document.getElementById("userName").textContent = payload.name.split(" ")[0];
+        document.getElementById("form-section").classList.add("hidden");
+        document.getElementById("success-section").classList.remove("hidden");
+      } catch (err) {
+        errorMsg.textContent = "Something went wrong. Please try again.";
+        errorMsg.classList.remove("hidden");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Claim My 20% Discount →";
+      }
+    });
+  </script>
+</body>
+</html>
